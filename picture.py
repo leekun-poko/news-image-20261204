@@ -38,6 +38,10 @@ def bold(size):
     return ImageFont.truetype(FONT_DIR + "LiberationSans-Bold.ttf", size)
 
 
+def serif(size):
+    return ImageFont.truetype(FONT_DIR + "LiberationSerif-Bold.ttf", size)
+
+
 def regular(size):
     return ImageFont.truetype(FONT_DIR + "LiberationSans-Regular.ttf", size)
 
@@ -433,21 +437,20 @@ def scene_block(draw, num, x, y, w, h):
 
 
 def header(draw):
-    draw.rectangle((0, 0, W, 92), fill=NAVY)
-    draw.text((14, 8), "THE WORLD IN ONE DAY", font=bold(13), fill=GOLD)
-    draw.text((14, 26), "Friday 4 December 2026", font=bold(42), fill=(255, 255, 255))
-    draw.text((16, 74), "36 sourced stories · all six regions · every story first reported on the day",
-              font=regular(12), fill=(190, 205, 225))
-    right = "36 STORIES"
-    f = bold(30)
-    draw.text((W - 16 - draw.textlength(right, font=f), 18), right, font=f, fill=(255, 255, 255))
-    sub = "ONE IMAGE"
-    f2 = bold(13)
-    draw.text((W - 16 - draw.textlength(sub, font=f2), 56), sub, font=f2, fill=GOLD)
+    # The masthead of the first version, restored as it was: a navy
+    # title band with the serif title, the date at the right, and a
+    # gold band under it; the body of the page stays on white.
+    draw.rectangle((0, 0, W, 66), fill=NAVY)
+    draw.text((18, 12), "THE WORLD IN ONE DAY", font=serif(38), fill=(255, 255, 255))
+    draw.text((1010, 10), "FRIDAY", font=bold(17), fill=GOLD, anchor="ra")
+    draw.text((1010, 30), "4 DECEMBER 2026", font=bold(21), fill=(255, 255, 255), anchor="ra")
+    draw.rectangle((0, 66, W, 88), fill=GOLD)
+    draw.text((18, 71), "World news reported on Friday 4 December 2026 - 36 stories, 6 regions, every story sourced",
+              font=bold(14), fill=NAVY)
 
 
 def numbers_strip(draw):
-    y0, y1 = 92, 134
+    y0, y1 = 88, 130
     draw.rectangle((0, y0, W, y1), fill=(255, 254, 249))
     draw.line((0, y1, W, y1), fill=LINE, width=2)
     draw.text((14, y0 + 14), "THE DAY\nIN NUMBERS", font=bold(10), fill=NAVY)
@@ -461,7 +464,7 @@ def numbers_strip(draw):
 
 
 def region_band(draw):
-    y0, y1 = 134, 157
+    y0, y1 = 130, 153
     counts = {}
     for s in STORIES:
         counts[s[1]] = counts.get(s[1], 0) + 1
@@ -531,6 +534,17 @@ def briefs(draw, x, y, w):
         draw.text((bx + 7, by), label, font=f, fill=INK)
 
 
+# Display-only nudges (pixels) so the dense Europe / Middle East
+# cluster stays legible on the small map; the underlying lon/lat in
+# day_data.PINS was re-checked story by story against each place.
+PIN_NUDGE = {
+    1: (7, -5), 8: (-8, -7), 11: (-10, 2), 13: (-5, 10), 14: (-12, -10),
+    15: (-3, -14), 16: (5, -12), 17: (-15, 3), 19: (11, -9), 36: (13, 5),
+    30: (17, 11), 20: (-9, 11), 21: (11, -7), 22: (17, 3), 4: (15, -3),
+    35: (9, 9), 25: (13, -9), 5: (17, -11), 12: (-2, 5),
+}
+
+
 def world_map(draw, x, y, w, h):
     draw.rectangle((x, y, x + w, y + h), fill=SEA, outline=LINE)
     draw.text((x + 8, y + 5), "WHERE IT HAPPENED", font=bold(11), fill=NAVY)
@@ -538,28 +552,18 @@ def world_map(draw, x, y, w, h):
               "PINS 1–13 ENLARGED", font=bold(8), fill=MUTED)
     box = (x + 6, y + 22, x + w - 6, y + h - 6)
     proj = draw_land(draw, box)
-    for num in range(1, 37):
+    # Brief pins first, scene pins on top, so no brief dot can ever
+    # cover a numbered disc in the dense cluster.
+    for num in list(range(14, 37)) + list(range(1, 14)):
         lon, lat = PINS[num]
         px, py = proj(lon, lat)
+        dx, dy = PIN_NUDGE.get(num, (0, 0))
+        px, py = px + dx, py + dy
         color = REGION_COLORS[BY_NUM[num][1]]
         if num <= 13:
             pin(draw, px, py, 8, color, num, ring=GOLD)
         else:
             draw.ellipse((px - 3, py - 3, px + 3, py + 3), fill=color)
-    # Europe / Middle East inset
-    ix0, iy0, ix1, iy1 = x + 8, y + h - 108, x + 168, y + h - 8
-    draw.rectangle((ix0, iy0, ix1, iy1), fill=SEA, outline=NAVY, width=1)
-    iproj = draw_land(draw, (ix0 + 2, iy0 + 2, ix1 - 2, iy1 - 2), (-12, 62, 62, 24))
-    for num in (1, 4, 7, 8, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 30, 35, 36):
-        lon, lat = PINS[num]
-        px, py = iproj(lon, lat)
-        color = REGION_COLORS[BY_NUM[num][1]]
-        if num <= 13:
-            pin(draw, px, py, 7, color, num, ring=GOLD)
-        else:
-            pin(draw, px, py, 5.5, color, num)
-    draw.rectangle((ix0 + 3, iy1 - 15, ix0 + 118, iy1 - 3), fill=(206, 226, 238))
-    draw.text((ix0 + 5, iy1 - 13), "EUROPE + MIDDLE EAST", font=bold(8), fill=NAVY)
 
 
 def excluded_box(draw, x, y, w):
@@ -583,17 +587,17 @@ def build():
     # Lead cards: stories 1-3
     cw = (W - 24 - 16) / 3
     for i, num in enumerate((1, 2, 3)):
-        lead_card(draw, num, 12 + i * (cw + 8), 165, cw, 284)
+        lead_card(draw, num, 12 + i * (cw + 8), 159, cw, 284)
     # Small scene cards: stories 4-13, five per row
     sw = (W - 20 - 24) / 5
     for i, num in enumerate(range(4, 14)):
         row, col = divmod(i, 5)
-        small_card(draw, num, 10 + col * (sw + 6), 455 + row * 164, sw, 158)
+        small_card(draw, num, 10 + col * (sw + 6), 451 + row * 158, sw, 150)
     # Bottom: briefs left, map right, excluded under the map
-    briefs(draw, 12, 784, 620)
-    world_map(draw, 644, 784, 368, 156)
-    excluded_box(draw, 644, 948, 368)
-    draw.text((12, 1004),
+    briefs(draw, 12, 767, 620)
+    world_map(draw, 644, 767, 368, 176)
+    excluded_box(draw, 644, 949, 368)
+    draw.text((12, 1000),
               "Every story above happened, or was first reported, on Friday 4 December 2026 (some time zone). Scenes are editorial illustrations, not photographs.",
               font=regular(8), fill=MUTED)
     return img
