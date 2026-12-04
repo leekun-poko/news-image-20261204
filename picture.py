@@ -320,8 +320,8 @@ def draw_map(draw, rings):
                if -14 <= lon <= 64 and 10 <= lat <= 70]
         if len(pts) >= 3:
             draw.polygon(pts, fill=land, outline=edge)
-    draw.rectangle((ix0 + 4, iy1 - 18, ix0 + 128, iy1 - 4), fill=(206, 226, 238))
-    draw.text((ix0 + 7, iy1 - 16), "EUROPE + MIDDLE EAST", font=bold(10), fill=NAVY)
+    draw.rectangle((ix0 + 4, iy1 - 18, ix0 + 142, iy1 - 4), fill=(206, 226, 238))
+    draw.text((ix0 + 7, iy1 - 15), "EUROPE + MIDDLE EAST", font=bold(9), fill=NAVY)
     for s in STORIES:
         n, region, place, lon, lat = s[0], s[1], s[2], s[3], s[4]
         px, py = project(lon, lat, box)
