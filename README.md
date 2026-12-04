@@ -9,10 +9,13 @@ An entry for the make.fun bounty **news-image-20261204** — "Sum up
 
 `entry.png` is a single 1024×1024 image that sums up the world news
 reported on Friday 4 December 2026: 36 sourced stories across six
-regions, a strip of the day's big numbers, a world map with numbered
-pins (plus a Europe / Middle East inset), scene drawings for the
-lead stories, and a checked-and-excluded box showing the date
-discipline behind the selection.
+regions, a strip of the day's big numbers, thirteen scene cards in
+story order (the top three with a WHY IT MATTERS line, every card
+with an article paragraph and a verification badge), the remaining
+23 stories as sourced briefs, a world map whose enlarged pins mark
+stories 1–13 (plus a Europe / Middle East inset), and a
+checked-and-excluded box showing the date discipline behind the
+selection.
 
 ## How it is built
 
